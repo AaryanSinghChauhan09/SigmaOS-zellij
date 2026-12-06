@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# sigmaos-zellij — zellij terminal multiplexer manager for SigmaOS.
+# Manage zellij(1) sessions: list, new, attach, kill, run actions.
+# Inspired by zellij(1) session model and tmux wrappers.
+#
+# Commands:
+#   sigmaos-zellij ls                 List sessions
+#   sigmaos-zellij new [NAME] [CMD]   Create session (optionally run CMD)
+#   sigmaos-zellij attach [NAME]      Attach to session
+#   sigmaos-zellij kill [NAME]        Kill session
+#   sigmaos-zellij action NAME ACTION Send a zellij action (e.g. new-pane)
+#   -h, --help                        Show this help
+#
+# Exit code: 0 ok, 1 usage, 2 zellij missing.
+
+set -u
+PROG="sigmaos-zellij"
+ZELLIJ="${SIGMAOS_ZELLIJ:-zellij}"
+SESSION="${SIGMAOS_ZELLIJ_SESSION:-main}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  ls                        List sessions
+  new [NAME] [CMD...]       Create session, optionally run command
+  attach [NAME]             Attach to session
+  kill [NAME]               Kill session
+  action NAME ACTION        Run zellij action in session
+                            (e.g. new-pane, toggle-pane-frame)
+  -h, --help                Show this help
+EOF
+}
+
+have_zellij() {
+    command -v "$ZELLIJ" >/dev/null 2>&1 || {
+        echo "$PROG: zellij not installed (sudo pacman -S zellij)" >&2; return 2; }
+}
+
+cmd_ls() {
+    have_zellij || return 2
+    "$ZELLIJ" list-sessions 2>/dev/null || echo "(no sessions)"
+}
+
+cmd_new() {
+    have_zellij || return 2
+    local name="${1:-$SESSION}"; shift 2>/dev/null || true
+    if [[ $# -gt 0 ]]; then
+        "$ZELLIJ" --session "$name" "$@" && echo "created: $name"
+    else
+        "$ZELLIJ" --session "$name" attach 2>/dev/null || \
+        "$ZELLIJ" options --default-session "$name" 2>/dev/null; echo "session ready: $name"
+    fi
+}
+
+cmd_attach() {
+    have_zellij || return 2
+    local name="${1:-$SESSION}"
+    exec "$ZELLIJ" attach --create-background "$name" 2>/dev/null || exec "$ZELLIJ" attach "$name"
+}
+
+cmd_kill() {
+    have_zellij || return 2
+    local name="${1:-$SESSION}"
+    "$ZELLIJ" delete-session "$name" 2>/dev/null || "$ZELLIJ" kill-session "$name" 2>/dev/null \
+        && echo "killed: $name" || echo "no session: $name"
+}
+
+cmd_action() {
+    have_zellij || return 2
+    local name="${1:-}" action="${2:-}"
+    [[ -n "$name" && -n "$action" ]] || { echo "Usage: $PROG action NAME ACTION" >&2; return 1; }
+    "$ZELLIJ" action "$action" --session "$name" 2>&1 || \
+        "$ZELLIJ" action --session "$name" "$action" 2>&1
+}
+
+case "${1:-ls}" in
+    ls)      cmd_ls ;;
+    new)     shift; cmd_new "$@" ;;
+    attach)  shift; cmd_attach "$@" ;;
+    kill)    shift; cmd_kill "$@" ;;
+    action)  shift; cmd_action "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")      cmd_ls ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
