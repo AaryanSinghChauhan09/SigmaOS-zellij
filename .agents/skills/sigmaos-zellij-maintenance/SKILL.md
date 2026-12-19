@@ -1,6 +1,6 @@
 ---
 name: sigmaos-zellij-maintenance
-description: Maintain SigmaOS-zellij (sigmaos): Zellij session manager — ls/new/attach/kill/action.
+description: "Maintain SigmaOS-zellij (sigmaos): Zellij session manager — ls/new/attach/kill/action."
 ---
 
 # SigmaOS-zellij Maintenance & Parity Skill
