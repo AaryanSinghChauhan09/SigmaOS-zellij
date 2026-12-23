@@ -8,6 +8,7 @@ kind = "system_tool"
 version = "0.1.0"
 format = "bash"
 id = "sigmaos-zellij"
+language = "shell"
 license = "GPL-3.0-or-later"
 description = "Zellij session manager — ls/new/attach/kill/action."
 
