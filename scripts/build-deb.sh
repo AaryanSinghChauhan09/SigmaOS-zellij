@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: Zellij session manager — ls/new/attach/kill/action
- Zellij session manager — ls/new/attach/kill/action
+ SigmaOS component: Zellij session manager — ls/new/attach/kill/action
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
