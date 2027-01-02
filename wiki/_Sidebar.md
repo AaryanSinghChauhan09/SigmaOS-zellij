@@ -1,6 +1,7 @@
 ## SigmaOS-zellij
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-zellij — Development Plan
 - [zellij_Wiki](zellij_Wiki.md) — SigmaOS-zellij Component Wiki
 
 ## Fleet
